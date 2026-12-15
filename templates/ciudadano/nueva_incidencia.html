@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block titulo %}Nueva incidencia | BarrioActivo{% endblock %}
+
+{% block contenido %}
+<section class="dashboard-page report-page">
+    <div class="container report-container">
+        <a class="report-back-link" href="{{ url_for('ciudadanos.dashboard') }}">← Volver a mi panel</a>
+        <div class="report-heading">
+            <p class="eyebrow">Reporte ciudadano</p>
+            <h1>Cuéntanos qué está pasando</h1>
+            <p>Describe la incidencia y selecciona su ubicación en el mapa para guardarla.</p>
+        </div>
+
+        <form class="report-form" method="post" action="{{ url_for('incidencias.nueva_incidencia') }}">
+            {{ formulario.hidden_tag() }}
+            <section class="report-form-section">
+                <div class="form-section-heading">
+                    <span class="form-step">01</span>
+                    <div><h2>Detalles del reporte</h2><p>Agrega la información necesaria para identificar el problema.</p></div>
+                </div>
+                <div class="field">
+                    {{ formulario.titulo.label }}
+                    {{ formulario.titulo(class="form-control", maxlength=120, required=true, placeholder="Ej. Bache frente al parque") }}
+                    {% for error in formulario.titulo.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+                </div>
+                <div class="report-form-grid">
+                    <div class="field">
+                        {{ formulario.categoria.label }}
+                        {{ formulario.categoria(class="form-control", required=true) }}
+                        {% for error in formulario.categoria.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+                    </div>
+                    <div class="field field-description">
+                        {{ formulario.descripcion.label }}
+                        {{ formulario.descripcion(class="form-control form-textarea", rows="5", maxlength=2000, required=true, placeholder="Describe qué ocurre y cualquier detalle útil.") }}
+                        {% for error in formulario.descripcion.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+                    </div>
+                </div>
+            </section>
+
+            <section class="report-form-section location-section">
+                <div class="form-section-heading">
+                    <span class="form-step">02</span>
+                    <div><h2>Marca la ubicación</h2><p>Haz clic en el punto exacto. Puedes volver a seleccionar para mover el marcador.</p></div>
+                </div>
+                <div class="map-toolbar">
+                    <span class="map-toolbar-label"><span aria-hidden="true">⌖</span> OpenStreetMap</span>
+                    <button class="button button-outline button-small" type="button" data-usar-ubicacion>Usar mi ubicación</button>
+                </div>
+                <div
+                    class="incidence-map location-picker"
+                    data-mapa-incidencias
+                    data-mode="seleccionar"
+                    data-tile-url="{{ config['MAP_TILE_URL'] }}"
+                    data-status-target="ubicacion-seleccionada"
+                    data-latitude-target="incidencia-latitud"
+                    data-longitude-target="incidencia-longitud"
+                    role="application"
+                    aria-label="Selecciona la ubicación de la incidencia en el mapa"
+                ></div>
+                <p class="map-status" id="ubicacion-seleccionada" role="status" aria-live="polite">Selecciona la ubicación de la incidencia en el mapa.</p>
+                <div class="coordinate-errors">
+                    {% for error in formulario.latitud.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+                    {% for error in formulario.longitud.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+                </div>
+                {{ formulario.latitud(id="incidencia-latitud") }}
+                {{ formulario.longitud(id="incidencia-longitud") }}
+            </section>
+
+            <div class="report-form-actions">
+                <p>El reporte se guardará como <strong>Pendiente</strong>.</p>
+                {{ formulario.enviar(class="button button-primary") }}
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block estilos %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ciudadano.css') }}">
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/mapa.js') }}"></script>
+{% endblock %}

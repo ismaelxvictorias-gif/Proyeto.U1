@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block titulo %}Panel administrador | Incidencias Urbanas{% endblock %}
+
+{% block contenido %}
+<section class="dashboard-page admin-dashboard">
+    <div class="container">
+        <div class="dashboard-heading">
+            <div>
+                <p class="eyebrow">Área de gestión</p>
+                <h1>Bienvenido, {{ usuario.nombre }}.</h1>
+                <p class="dashboard-subtitle">Acceso administrativo verificado. El mapa incluye todos los reportes.</p>
+            </div>
+            <span class="role-badge admin-role-badge"><span aria-hidden="true">●</span> Administrador</span>
+        </div>
+        <div class="admin-notice">
+            <span class="admin-notice-icon" aria-hidden="true">✓</span>
+            <div>
+                <h2>Tu sesión está protegida</h2>
+                <p>Los permisos administrativos se comprueban en el servidor. Los marcadores mostrados provienen de incidencias guardadas en SQLite.</p>
+            </div>
+        </div>
+        <div class="stats-grid admin-stats-grid" aria-label="Resumen de todas las incidencias">
+            <article class="stat-card stat-card-total">
+                <span class="stat-label">Total de incidencias</span>
+                <strong class="stat-value">{{ resumen.total }}</strong>
+                <span class="stat-caption">Registradas en el sistema</span>
+            </article>
+            <article class="stat-card stat-card-pending">
+                <span class="stat-label">Pendientes</span>
+                <strong class="stat-value">{{ resumen.pendientes }}</strong>
+                <span class="stat-caption">Esperan atención</span>
+            </article>
+            <article class="stat-card stat-card-progress">
+                <span class="stat-label">En proceso</span>
+                <strong class="stat-value">{{ resumen.en_proceso }}</strong>
+                <span class="stat-caption">En gestión</span>
+            </article>
+            <article class="stat-card stat-card-resolved">
+                <span class="stat-label">Resueltas</span>
+                <strong class="stat-value">{{ resumen.resueltas }}</strong>
+                <span class="stat-caption">Atendidas</span>
+            </article>
+        </div>
+        <div class="dashboard-section-title">
+            <div><p class="eyebrow">OpenStreetMap</p><h2>Ubicación de incidencias</h2></div>
+            <p>Los colores reflejan el estado guardado de cada reporte.</p>
+        </div>
+        <div class="map-card">
+            <div class="map-legend" aria-label="Estados de incidencias">
+                <span><i class="legend-dot status-pending"></i>Pendiente</span>
+                <span><i class="legend-dot status-progress"></i>En proceso</span>
+                <span><i class="legend-dot status-resolved"></i>Resuelto</span>
+            </div>
+            <div
+                class="incidence-map"
+                data-mapa-incidencias
+                data-mode="reportes"
+                data-api-url="{{ url_for('incidencias.incidencias_para_mapa') }}"
+                data-tile-url="{{ config['MAP_TILE_URL'] }}"
+                data-status-target="estado-mapa-administrador"
+                role="application"
+                aria-label="Mapa de todas las incidencias"
+            ></div>
+            <p class="map-status" id="estado-mapa-administrador" role="status" aria-live="polite">El mapa se está preparando.</p>
+        </div>
+        <p class="map-issue-link"><a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">Reportar un problema del mapa ↗</a></p>
+
+        <div class="dashboard-section-title report-table-heading">
+            <div><p class="eyebrow">Actividad reciente</p><h2>Últimas incidencias</h2></div>
+            <a class="text-link" href="{{ url_for('administradores.gestionar_incidencias') }}">Gestionar todas <span aria-hidden="true">→</span></a>
+        </div>
+        {% if incidencias %}
+            <div class="table-card">
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>ID</th><th>Reporte</th><th>Ciudadano</th><th>Categoría</th><th>Fecha</th><th>Estado</th><th>Ubicación</th><th>Acción</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for incidencia in incidencias %}
+                                <tr>
+                                    <td>#{{ incidencia.id }}</td>
+                                    <td><a class="table-title" href="{{ url_for('administradores.detalle_incidencia', id_incidencia=incidencia.id) }}">{{ incidencia.titulo }}</a></td>
+                                    <td>{{ incidencia.ciudadano }}</td>
+                                    <td>{{ incidencia.categoria }}</td>
+                                    <td>{{ incidencia.fecha_reporte }}</td>
+                                    <td><span class="status-badge status-{{ 'pendiente' if incidencia.estado == 'Pendiente' else 'proceso' if incidencia.estado == 'En Proceso' else 'resuelto' }}">{{ incidencia.estado }}</span></td>
+                                    <td><a class="location-link" href="https://www.openstreetmap.org/?mlat={{ incidencia.latitud }}&mlon={{ incidencia.longitud }}#map=17/{{ incidencia.latitud }}/{{ incidencia.longitud }}" target="_blank" rel="noopener noreferrer">Ver mapa ↗</a></td>
+                                    <td><a class="table-action" href="{{ url_for('administradores.detalle_incidencia', id_incidencia=incidencia.id) }}">Abrir</a></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% else %}
+            <div class="empty-state"><h3>No hay incidencias registradas</h3><p>Los nuevos reportes aparecerán aquí al ser enviados por ciudadanos.</p></div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block estilos %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/administrador.css') }}">
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/mapa.js') }}"></script>
+{% endblock %}

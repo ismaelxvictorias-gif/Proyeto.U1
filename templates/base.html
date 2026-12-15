@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10243a">
+    <meta name="description" content="Reporta y consulta incidencias de tu comunidad.">
+    <title>{% block titulo %}Incidencias Urbanas{% endblock %}</title>
+    <link rel="icon" href="{{ url_for('static', filename='img/logo.svg') }}" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+    {% block estilos %}{% endblock %}
+</head>
+<body>
+    <a class="skip-link" href="#contenido-principal">Saltar al contenido</a>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{{ url_for('inicio') }}" aria-label="BarrioActivo, inicio">
+                <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="42" height="42">
+                <span class="brand-copy">
+                    <strong>Barrio<span>Activo</span></strong>
+                    <small>Gestión urbana colaborativa</small>
+                </span>
+            </a>
+            <nav class="main-nav" aria-label="Navegación principal">
+                {% if not usuario_actual or usuario_actual.rol != "ciudadano" %}
+                    <a href="{{ url_for('inicio') }}">Inicio</a>
+                {% endif %}
+                {% if usuario_actual %}
+                    {% if usuario_actual.rol == "administrador" %}
+                        <a href="{{ url_for('administradores.dashboard') }}">Panel de gestión</a>
+                        <a href="{{ url_for('administradores.gestionar_incidencias') }}">Incidencias</a>
+                    {% else %}
+                        <a href="{{ url_for('ciudadanos.dashboard') }}">Mi panel</a>
+                        <a href="{{ url_for('ciudadanos.mis_incidencias') }}">Mis reportes</a>
+                    {% endif %}
+                    <form class="nav-logout" method="post" action="{{ url_for('autenticacion.cerrar_sesion') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="button button-outline button-small" type="submit">Cerrar sesión</button>
+                    </form>
+                {% else %}
+                    <a href="{{ url_for('autenticacion.iniciar_sesion') }}">Iniciar sesión</a>
+                    <a class="button button-primary button-small" href="{{ url_for('autenticacion.registro') }}">Crear cuenta</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% if mensajes %}
+            <div class="container flash-stack" aria-live="polite">
+                {% for categoria, mensaje in mensajes %}
+                    <p class="flash-message flash-{{ categoria }}" role="status">{{ mensaje }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <main id="contenido-principal">
+        {% block contenido %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <a class="brand brand-footer" href="{{ url_for('inicio') }}">
+                <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="34" height="34">
+                <strong>Barrio<span>Activo</span></strong>
+            </a>
+            <p>Una comunidad más atenta construye una ciudad mejor.</p>
+            <span class="footer-note">Sistema de Gestión de Incidencias Urbanas</span>
+        </div>
+    </footer>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

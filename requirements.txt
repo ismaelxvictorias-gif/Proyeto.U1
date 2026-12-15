@@ -1,0 +1,11 @@
+Flask
+python-dotenv
+requests
+Flask-WTF
+pytest
+Flask>=3.1,<4
+python-dotenv>=1.1,<2
+requests>=2.32,<3
+Flask-WTF>=1.2,<2
+WTForms>=3.3,<3.4
+pytest>=8.4,<10

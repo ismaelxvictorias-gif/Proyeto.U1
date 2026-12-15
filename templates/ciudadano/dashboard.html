@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block titulo %}Panel ciudadano | Incidencias Urbanas{% endblock %}
+
+{% block contenido %}
+<section class="dashboard-page">
+    <div class="container">
+        <div class="dashboard-heading">
+            <div>
+                <p class="eyebrow">Espacio ciudadano</p>
+                <h1>Hola, {{ usuario.nombre }}.</h1>
+                <p class="dashboard-subtitle">Registra una incidencia y consulta su ubicación en el mapa.</p>
+            </div>
+            <span class="role-badge"><span aria-hidden="true">●</span> Cuenta ciudadana</span>
+        </div>
+        <div class="dashboard-welcome">
+            <div class="welcome-content">
+                <span class="welcome-kicker">Tu comunidad, más cerca</span>
+                <h2>Haz visible lo que necesita atención.</h2>
+                <p>Describe el problema, selecciona el punto exacto en el mapa y guarda el reporte para que quede registrado.</p>
+                <a class="button button-light welcome-action" href="{{ url_for('incidencias.nueva_incidencia') }}">Crear una incidencia <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="welcome-art" aria-hidden="true">
+                <span class="welcome-circle"></span>
+                <span class="welcome-building building-a"></span>
+                <span class="welcome-building building-b"></span>
+                <span class="welcome-building building-c"></span>
+                <span class="welcome-pin">✓</span>
+            </div>
+        </div>
+        <div class="stats-grid" aria-label="Resumen de mis incidencias">
+            <article class="stat-card stat-card-total">
+                <span class="stat-label">Total de reportes</span>
+                <strong class="stat-value">{{ resumen.total }}</strong>
+                <span class="stat-caption">Registrados por ti</span>
+            </article>
+            <article class="stat-card stat-card-pending">
+                <span class="stat-label">Pendientes</span>
+                <strong class="stat-value">{{ resumen.pendientes }}</strong>
+                <span class="stat-caption">En espera de atención</span>
+            </article>
+            <article class="stat-card stat-card-progress">
+                <span class="stat-label">En proceso</span>
+                <strong class="stat-value">{{ resumen.en_proceso }}</strong>
+                <span class="stat-caption">Con seguimiento activo</span>
+            </article>
+            <article class="stat-card stat-card-resolved">
+                <span class="stat-label">Resueltos</span>
+                <strong class="stat-value">{{ resumen.resueltas }}</strong>
+                <span class="stat-caption">Atendidos</span>
+            </article>
+        </div>
+        <div class="dashboard-section-title">
+            <div><p class="eyebrow">Datos guardados</p><h2>Incidencias en el mapa</h2></div>
+            <p>Solo verás tus reportes; los marcadores se consultan desde SQLite.</p>
+        </div>
+        <div class="map-card">
+            <div class="map-legend" aria-label="Estados de incidencias">
+                <span><i class="legend-dot status-pending"></i>Pendiente</span>
+                <span><i class="legend-dot status-progress"></i>En proceso</span>
+                <span><i class="legend-dot status-resolved"></i>Resuelto</span>
+            </div>
+            <div
+                class="incidence-map"
+                data-mapa-incidencias
+                data-mode="reportes"
+                data-api-url="{{ url_for('incidencias.incidencias_para_mapa') }}"
+                data-tile-url="{{ config['MAP_TILE_URL'] }}"
+                data-status-target="estado-mapa-ciudadano"
+                role="application"
+                aria-label="Mapa de mis incidencias"
+            ></div>
+            <p class="map-status" id="estado-mapa-ciudadano" role="status" aria-live="polite">El mapa se está preparando.</p>
+        </div>
+        <p class="map-issue-link"><a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">Reportar un problema del mapa ↗</a></p>
+
+        <div class="dashboard-section-title report-table-heading">
+            <div><p class="eyebrow">Actividad reciente</p><h2>Mis reportes</h2></div>
+            <a class="text-link" href="{{ url_for('ciudadanos.mis_incidencias') }}">Ver todos <span aria-hidden="true">→</span></a>
+        </div>
+        {% if incidencias %}
+            <div class="table-card">
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Reporte</th><th>Categoría</th><th>Fecha</th><th>Estado</th><th>Ubicación</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                            {% for incidencia in incidencias %}
+                                <tr>
+                                    <td>
+                                        <a class="table-title" href="{{ url_for('ciudadanos.detalle_incidencia', id_incidencia=incidencia.id) }}">{{ incidencia.titulo }}</a>
+                                        <span class="table-subtitle">#{{ incidencia.id }}</span>
+                                    </td>
+                                    <td>{{ incidencia.categoria }}</td>
+                                    <td>{{ incidencia.fecha_reporte }}</td>
+                                    <td><span class="status-badge status-{{ 'pendiente' if incidencia.estado == 'Pendiente' else 'proceso' if incidencia.estado == 'En Proceso' else 'resuelto' }}">{{ incidencia.estado }}</span></td>
+                                    <td><a class="location-link" href="https://www.openstreetmap.org/?mlat={{ incidencia.latitud }}&mlon={{ incidencia.longitud }}#map=17/{{ incidencia.latitud }}/{{ incidencia.longitud }}" target="_blank" rel="noopener noreferrer">Ver ubicación ↗</a></td>
+                                    <td><a class="table-action" href="{{ url_for('ciudadanos.detalle_incidencia', id_incidencia=incidencia.id) }}">Detalles</a></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <span class="empty-state-icon" aria-hidden="true">＋</span>
+                <h3>Aún no tienes reportes</h3>
+                <p>Cuando registres una incidencia, aparecerá aquí junto con su estado y ubicación.</p>
+                <a class="button button-primary button-small" href="{{ url_for('incidencias.nueva_incidencia') }}">Crear una incidencia</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block estilos %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ciudadano.css') }}">
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/mapa.js') }}"></script>
+{% endblock %}

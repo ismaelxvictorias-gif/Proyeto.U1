@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block titulo %}Gestionar incidencias | BarrioActivo{% endblock %}
+
+{% block contenido %}
+<section class="dashboard-page report-page admin-manage-page">
+    <div class="container">
+        <a class="report-back-link" href="{{ url_for('administradores.dashboard') }}">← Volver al panel administrativo</a>
+        <div class="dashboard-heading">
+            <div>
+                <p class="eyebrow">Centro de operaciones</p>
+                <h1>Gestionar incidencias</h1>
+                <p class="dashboard-subtitle">Filtra los reportes y actualiza su estado. Los cambios se guardan en SQLite con su historial.</p>
+            </div>
+        </div>
+
+        <div class="stats-grid admin-stats-grid compact-stats" aria-label="Resumen de incidencias">
+            <article class="stat-card stat-card-total"><span class="stat-label">Total</span><strong class="stat-value">{{ resumen.total }}</strong></article>
+            <article class="stat-card stat-card-pending"><span class="stat-label">Pendientes</span><strong class="stat-value">{{ resumen.pendientes }}</strong></article>
+            <article class="stat-card stat-card-progress"><span class="stat-label">En proceso</span><strong class="stat-value">{{ resumen.en_proceso }}</strong></article>
+            <article class="stat-card stat-card-resolved"><span class="stat-label">Resueltas</span><strong class="stat-value">{{ resumen.resueltas }}</strong></article>
+        </div>
+
+        <div class="dashboard-section-title">
+            <div><p class="eyebrow">Mapa en tiempo real</p><h2>Ubicaciones registradas</h2></div>
+            <p>Al guardar un cambio, el color del marcador se actualiza sin recargar el mapa.</p>
+        </div>
+        <div class="map-card">
+            <div class="map-legend" aria-label="Estados de incidencias">
+                <span><i class="legend-dot status-pending"></i>Pendiente</span>
+                <span><i class="legend-dot status-progress"></i>En proceso</span>
+                <span><i class="legend-dot status-resolved"></i>Resuelto</span>
+            </div>
+            <div
+                class="incidence-map"
+                data-mapa-incidencias
+                data-mode="reportes"
+                data-api-url="{{ url_for('incidencias.incidencias_para_mapa') }}"
+                data-tile-url="{{ config['MAP_TILE_URL'] }}"
+                data-status-target="estado-mapa-gestion"
+                role="application"
+                aria-label="Mapa de incidencias urbanas"
+            ></div>
+            <p class="map-status" id="estado-mapa-gestion" role="status" aria-live="polite">Cargando incidencias del mapa...</p>
+        </div>
+
+        <div class="dashboard-section-title filter-title">
+            <div><p class="eyebrow">Búsqueda</p><h2>Filtrar reportes</h2></div>
+        </div>
+        {% if errores %}
+            <div class="filter-errors" role="alert">
+                {% for error in errores %}<p>{{ error }}</p>{% endfor %}
+            </div>
+        {% endif %}
+        <form class="filter-form" method="get" action="{{ url_for('administradores.gestionar_incidencias') }}">
+            <div class="field filter-title-field">
+                <label for="filtro-titulo">Título</label>
+                <input class="form-control" id="filtro-titulo" name="titulo" maxlength="120" value="{{ filtros.titulo }}" placeholder="Buscar por título">
+            </div>
+            <div class="field">
+                <label for="filtro-estado">Estado</label>
+                <select class="form-control" id="filtro-estado" name="estado">
+                    <option value="">Todos</option>
+                    {% for estado in estados %}
+                        <option value="{{ estado }}" {% if filtros.estado == estado %}selected{% endif %}>{{ estado }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label for="filtro-categoria">Categoría</label>
+                <select class="form-control" id="filtro-categoria" name="categoria">
+                    <option value="">Todas</option>
+                    {% for categoria in categorias %}
+                        <option value="{{ categoria }}" {% if filtros.categoria == categoria %}selected{% endif %}>{{ categoria }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label for="filtro-fecha-desde">Desde</label>
+                <input class="form-control" id="filtro-fecha-desde" type="date" name="fecha_desde" value="{{ filtros.fecha_desde }}">
+            </div>
+            <div class="field">
+                <label for="filtro-fecha-hasta">Hasta</label>
+                <input class="form-control" id="filtro-fecha-hasta" type="date" name="fecha_hasta" value="{{ filtros.fecha_hasta }}">
+            </div>
+            <div class="filter-actions">
+                <button class="button button-primary button-small" type="submit">Aplicar filtros</button>
+                <a class="button button-outline button-small" href="{{ url_for('administradores.gestionar_incidencias') }}">Limpiar</a>
+            </div>
+        </form>
+
+        <div class="dashboard-section-title table-title-row">
+            <div><p class="eyebrow">Resultados</p><h2>{{ incidencias|length }} incidencias</h2></div>
+            <span class="dashboard-subtitle">Ordenadas de más reciente a más antigua</span>
+        </div>
+        <p class="update-feedback" id="estado-actualizacion" role="status" aria-live="polite"></p>
+        {% if incidencias %}
+            <div class="table-card">
+                <div class="table-scroll">
+                    <table class="data-table admin-incidence-table">
+                        <thead>
+                            <tr><th>ID / Reporte</th><th>Ciudadano</th><th>Categoría</th><th>Fecha</th><th>Ubicación</th><th>Estado</th><th>Acciones</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for incidencia in incidencias %}
+                                <tr data-incidencia-row="{{ incidencia.id }}">
+                                    <td>
+                                        <a class="table-title" href="{{ url_for('administradores.detalle_incidencia', id_incidencia=incidencia.id) }}">{{ incidencia.titulo }}</a>
+                                        <span class="table-subtitle">#{{ incidencia.id }}</span>
+                                    </td>
+                                    <td>{{ incidencia.ciudadano }}<span class="table-subtitle">{{ incidencia.correo_ciudadano }}</span></td>
+                                    <td>{{ incidencia.categoria }}</td>
+                                    <td>{{ incidencia.fecha_reporte }}</td>
+                                    <td><a class="location-link" href="https://www.openstreetmap.org/?mlat={{ incidencia.latitud }}&mlon={{ incidencia.longitud }}#map=17/{{ incidencia.latitud }}/{{ incidencia.longitud }}" target="_blank" rel="noopener noreferrer">Ver ubicación ↗</a></td>
+                                    <td><span class="status-badge status-{{ 'pendiente' if incidencia.estado == 'Pendiente' else 'proceso' if incidencia.estado == 'En Proceso' else 'resuelto' }}" data-estado-visible>{{ incidencia.estado }}</span></td>
+                                    <td class="table-actions-cell">
+                                        <form class="inline-status-form" method="post" action="{{ url_for('incidencias.actualizar_estado', id_incidencia=incidencia.id) }}" data-estado-form>
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <label class="visually-hidden" for="estado-{{ incidencia.id }}">Cambiar estado de {{ incidencia.titulo }}</label>
+                                            <select class="form-control status-select" id="estado-{{ incidencia.id }}" name="estado">
+                                                {% for estado in estados %}
+                                                    <option value="{{ estado }}" {% if incidencia.estado == estado %}selected{% endif %}>{{ estado }}</option>
+                                                {% endfor %}
+                                            </select>
+                                            <button class="button button-primary button-small" type="submit">Guardar</button>
+                                        </form>
+                                        <a class="table-action" href="{{ url_for('administradores.detalle_incidencia', id_incidencia=incidencia.id) }}">Detalles / historial</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% else %}
+            <div class="empty-state"><h3>No hay resultados para estos filtros</h3><p>Prueba con otros criterios o limpia los filtros.</p></div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block estilos %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/administrador.css') }}">
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/mapa.js') }}"></script>
+<script src="{{ url_for('static', filename='js/incidencias.js') }}"></script>
+{% endblock %}

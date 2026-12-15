@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block titulo %}Crear cuenta | Incidencias Urbanas{% endblock %}
+{% block estilos %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/autenticacion.css') }}">
+{% endblock %}
+
+{% block contenido %}
+<section class="auth-page">
+    <div class="auth-layout auth-layout-register container">
+        <aside class="auth-aside">
+            <p class="eyebrow eyebrow-light">Súmate a BarrioActivo</p>
+            <h1>Tu mirada puede hacer la diferencia.</h1>
+            <p>Crea tu cuenta ciudadana y forma parte de una comunidad más conectada.</p>
+            <div class="auth-aside-detail">
+                <span aria-hidden="true">✓</span>
+                <span>Registro gratuito. Tu cuenta es personal.</span>
+            </div>
+        </aside>
+        <div class="auth-card">
+            <div class="auth-card-heading">
+                <p class="eyebrow">Únete a la comunidad</p>
+                <h2>Crear cuenta</h2>
+                <p>Completa tus datos para comenzar.</p>
+            </div>
+            <form class="form-stack" method="post" action="{{ url_for('autenticacion.registro') }}">
+                {{ formulario.hidden_tag() }}
+                <div class="field">
+                    {{ formulario.nombre.label }}
+                    {{ formulario.nombre(class="form-control", autocomplete="name", required=true, placeholder="Nombre y apellido") }}
+                    {% for error in formulario.nombre.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+                </div>
+                <div class="field">
+                    {{ formulario.correo.label }}
+                    {{ formulario.correo(class="form-control", type="email", autocomplete="email", required=true, placeholder="tu@correo.com") }}
+                    {% for error in formulario.correo.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+                </div>
+                <div class="field">
+                    {{ formulario.contrasena.label }}
+                    {{ formulario.contrasena(class="form-control", autocomplete="new-password", required=true, placeholder="Crea una contraseña segura", aria_describedby="ayuda-contrasena") }}
+                    <small class="field-hint" id="ayuda-contrasena">10 o más caracteres, mayúscula, minúscula, número y símbolo.</small>
+                    {% for error in formulario.contrasena.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+                </div>
+                <div class="field">
+                    {{ formulario.confirmar_contrasena.label }}
+                    {{ formulario.confirmar_contrasena(class="form-control", autocomplete="new-password", required=true, placeholder="Escribe de nuevo la contraseña") }}
+                    {% for error in formulario.confirmar_contrasena.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+                </div>
+                <button class="button button-primary auth-submit" type="submit">{{ formulario.enviar.label.text }} <span aria-hidden="true">→</span></button>
+            </form>
+            <p class="auth-switch">¿Ya tienes cuenta? <a href="{{ url_for('autenticacion.iniciar_sesion') }}">Inicia sesión</a></p>
+            <p class="auth-security"><span aria-hidden="true">▣</span> La cuenta se crea con permisos de ciudadano.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

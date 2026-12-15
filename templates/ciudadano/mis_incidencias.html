@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block titulo %}Mis incidencias | BarrioActivo{% endblock %}
+
+{% block contenido %}
+<section class="dashboard-page report-page">
+    <div class="container">
+        <a class="report-back-link" href="{{ url_for('ciudadanos.dashboard') }}">← Volver a mi panel</a>
+        <div class="dashboard-heading">
+            <div>
+                <p class="eyebrow">Seguimiento personal</p>
+                <h1>Mis incidencias</h1>
+                <p class="dashboard-subtitle">Consulta los reportes registrados desde tu cuenta.</p>
+            </div>
+            <a class="button button-primary button-small" href="{{ url_for('incidencias.nueva_incidencia') }}">Nueva incidencia</a>
+        </div>
+
+        {% if incidencias %}
+            <div class="table-card">
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Reporte</th><th>Categoría</th><th>Fecha</th><th>Estado</th><th>Ubicación</th><th>Acción</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for incidencia in incidencias %}
+                                <tr>
+                                    <td>
+                                        <a class="table-title" href="{{ url_for('ciudadanos.detalle_incidencia', id_incidencia=incidencia.id) }}">{{ incidencia.titulo }}</a>
+                                        <span class="table-subtitle">#{{ incidencia.id }}</span>
+                                    </td>
+                                    <td>{{ incidencia.categoria }}</td>
+                                    <td>{{ incidencia.fecha_reporte }}</td>
+                                    <td><span class="status-badge status-{{ 'pendiente' if incidencia.estado == 'Pendiente' else 'proceso' if incidencia.estado == 'En Proceso' else 'resuelto' }}">{{ incidencia.estado }}</span></td>
+                                    <td><a class="location-link" href="https://www.openstreetmap.org/?mlat={{ incidencia.latitud }}&mlon={{ incidencia.longitud }}#map=17/{{ incidencia.latitud }}/{{ incidencia.longitud }}" target="_blank" rel="noopener noreferrer">Ver ubicación ↗</a></td>
+                                    <td><a class="table-action" href="{{ url_for('ciudadanos.detalle_incidencia', id_incidencia=incidencia.id) }}">Detalles</a></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <span class="empty-state-icon" aria-hidden="true">＋</span>
+                <h2>Aún no has registrado incidencias</h2>
+                <p>Cuando envíes un reporte, podrás consultar aquí sus detalles y estado.</p>
+                <a class="button button-primary button-small" href="{{ url_for('incidencias.nueva_incidencia') }}">Crear una incidencia</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block estilos %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ciudadano.css') }}">
+{% endblock %}

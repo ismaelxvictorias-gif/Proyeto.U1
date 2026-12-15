@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ incidencia.titulo }} | BarrioActivo{% endblock %}
+
+{% block contenido %}
+<section class="dashboard-page report-page">
+    <div class="container detail-container">
+        <a class="report-back-link" href="{{ url_for('ciudadanos.mis_incidencias') }}">← Volver a mis incidencias</a>
+        <div class="detail-heading">
+            <div>
+                <p class="eyebrow">Reporte #{{ incidencia.id }}</p>
+                <h1>{{ incidencia.titulo }}</h1>
+                <p class="dashboard-subtitle">Registrado el {{ incidencia.fecha_reporte }}</p>
+            </div>
+            <span class="status-badge status-{{ 'pendiente' if incidencia.estado == 'Pendiente' else 'proceso' if incidencia.estado == 'En Proceso' else 'resuelto' }}">{{ incidencia.estado }}</span>
+        </div>
+        <div class="detail-grid">
+            <article class="detail-card">
+                <p class="eyebrow">Información del reporte</p>
+                <dl class="detail-list">
+                    <div><dt>Categoría</dt><dd>{{ incidencia.categoria }}</dd></div>
+                    <div><dt>Descripción</dt><dd>{{ incidencia.descripcion }}</dd></div>
+                    <div><dt>Última actualización</dt><dd>{{ incidencia.fecha_actualizacion }}</dd></div>
+                    <div><dt>Estado</dt><dd><span class="status-badge status-{{ 'pendiente' if incidencia.estado == 'Pendiente' else 'proceso' if incidencia.estado == 'En Proceso' else 'resuelto' }}">{{ incidencia.estado }}</span></dd></div>
+                </dl>
+            </article>
+            <article class="detail-card location-detail-card">
+                <p class="eyebrow">Ubicación</p>
+                <p class="detail-coordinate">{{ "%.6f"|format(incidencia.latitud) }}, {{ "%.6f"|format(incidencia.longitud) }}</p>
+                <a class="button button-outline button-small" href="https://www.openstreetmap.org/?mlat={{ incidencia.latitud }}&mlon={{ incidencia.longitud }}#map=17/{{ incidencia.latitud }}/{{ incidencia.longitud }}" target="_blank" rel="noopener noreferrer">Abrir en OpenStreetMap ↗</a>
+            </article>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block estilos %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ciudadano.css') }}">
+{% endblock %}

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Tulipán rosado</title>
+  <defs>
+    <linearGradient id="petalo-central" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffc0d8"/>
+      <stop offset="1" stop-color="#ed6b9b"/>
+    </linearGradient>
+    <linearGradient id="petalo-lateral" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f995ba"/>
+      <stop offset="1" stop-color="#d94e83"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 33v24" fill="none" stroke="#43835d" stroke-linecap="round" stroke-width="3.5"/>
+  <path d="M31 49c-7-9-14-10-19-7 3 8 9 12 20 12" fill="#6fb77c"/>
+  <path d="M33 53c5-9 12-12 19-10-2 8-8 12-19 14" fill="#4d9b6b"/>
+  <path d="M31.6 34C23 31 17 24 18 17c.4-3 2-5.5 4.5-7 4.5 2.4 7.7 7 9.5 13.2" fill="url(#petalo-lateral)"/>
+  <path d="M32 34c-5.5-8.5-6-19.5 0-27 6 7.5 5.5 18.5 0 27Z" fill="url(#petalo-central)"/>
+  <path d="M32.4 34c8.6-3 14.6-10 13.6-17-.4-3-2-5.5-4.5-7-4.5 2.4-7.7 7-9.5 13.2" fill="#ed6b9b"/>
+  <path d="M32 18v15m-7-17c3 2 5 5 7 9m7-9c-3 2-5 5-7 9" fill="none" stroke="#d94e83" stroke-linecap="round" stroke-width="1.5" opacity=".65"/>
+</svg>

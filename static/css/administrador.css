@@ -1,0 +1,56 @@
+.admin-dashboard { background: #f5f7fa; }
+.admin-role-badge { border-color: #e6e2f1; background: #f7f5fc; color: #67568f; }
+.admin-role-badge span { color: #826daf; }
+.admin-notice { display: flex; align-items: flex-start; gap: 16px; padding: 23px 25px; border: 1px solid #dfe9f1; border-radius: 12px; background: linear-gradient(110deg, #fff 0%, #f6faff 100%); }
+.admin-notice-icon { display: grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; border-radius: 10px; background: #e9f5ee; color: #3e8b61; font-weight: 800; }
+.admin-notice h2 { margin: 0 0 4px; color: var(--navy-900); font-size: 15px; }
+.admin-notice p { max-width: 700px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.admin-dashboard .dashboard-section-title { margin-top: 40px; }
+.admin-feature-grid { display: grid; gap: 11px; }
+.admin-feature { display: grid; min-height: 88px; align-items: center; grid-template-columns: 42px 1fr auto; gap: 17px; padding: 15px 20px; border: 1px solid #e3e9ef; border-radius: 11px; background: white; }
+.admin-feature-number { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 9px; background: #f0f3f8; color: #607387; font-size: 10px; font-weight: 800; }
+.admin-feature h3 { margin: 0 0 2px; color: var(--navy-900); font-size: 13px; }
+.admin-feature p { margin: 0; color: var(--muted); font-size: 11px; }
+.admin-feature .feature-status { margin: 0; padding: 6px 9px; border: 1px solid #e7ebef; border-radius: 20px; font-size: 8px; }
+.admin-dashboard .map-card { overflow: hidden; border: 1px solid #e3e9ef; border-radius: 13px; background: white; }
+.admin-dashboard .incidence-map { z-index: 0; width: 100%; height: 470px; background: #eaf1f5; }
+.admin-dashboard .map-status { min-height: 39px; margin: 0; padding: 10px 16px; color: #718092; font-size: 10px; }
+.admin-dashboard .map-status-error { color: #a53d42; }
+.admin-dashboard .map-legend { display: flex; min-height: 52px; flex-wrap: wrap; align-items: center; gap: 18px; padding: 10px 17px; border-bottom: 1px solid #edf1f5; }
+.admin-dashboard .map-legend > span { display: inline-flex; align-items: center; gap: 7px; color: #647487; font-size: 10px; font-weight: 650; }
+.admin-dashboard .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+.admin-dashboard .status-pending { background: #c94f53; }
+.admin-dashboard .status-progress { background: #d99b33; }
+.admin-dashboard .status-resolved { background: #2a8764; }
+.admin-manage-page .dashboard-heading { margin-bottom: 20px; }
+.compact-stats { margin-top: 0; }
+.filter-title { margin-top: 35px; }
+.filter-form { display: grid; grid-template-columns: minmax(160px, 1.4fr) repeat(4, minmax(115px, 1fr)) auto; align-items: end; gap: 12px; padding: 18px; border: 1px solid #e3e9ef; border-radius: 12px; background: white; }
+.filter-form .field { min-width: 0; }
+.filter-form .form-control { min-height: 40px; font-size: 11px; }
+.filter-actions { display: flex; gap: 7px; }
+.filter-actions .button { padding-inline: 12px; }
+.filter-errors { margin-bottom: 12px; padding: 10px 14px; border: 1px solid #f0d7d8; border-radius: 8px; background: #fff3f2; color: #a33e42; font-size: 11px; }
+.filter-errors p { margin: 3px 0; }
+.table-title-row { margin-top: 35px; }
+.table-title-row .dashboard-subtitle { margin: 0 0 3px; }
+.admin-incidence-table { min-width: 1000px; }
+.table-actions-cell { min-width: 198px !important; }
+.inline-status-form { display: flex; align-items: center; gap: 6px; }
+.status-select { width: 116px; min-height: 34px; padding: 0 7px; font-size: 9px; }
+.inline-status-form .button { min-height: 34px; padding-inline: 10px; font-size: 9px; }
+.table-actions-cell .table-action { display: inline-block; margin-top: 8px; }
+.update-feedback { min-height: 20px; margin: -4px 0 9px; color: #31734f; font-size: 11px; font-weight: 650; }
+.update-feedback-error { color: #a33e42; }
+.update-feedback-warning { color: #9a681e; }
+
+@media (max-width: 570px) {
+    .admin-notice { padding: 17px; }
+    .admin-feature { grid-template-columns: 36px 1fr; gap: 12px; }
+    .admin-feature .feature-status { grid-column: 2; justify-self: start; }
+    .admin-dashboard .incidence-map { height: 360px; }
+    .filter-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .filter-title-field, .filter-actions { grid-column: 1 / -1; }
+    .filter-actions .button { flex: 1; }
+    .table-title-row { align-items: flex-start; }
+}

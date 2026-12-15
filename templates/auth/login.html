@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block titulo %}Iniciar sesión | Incidencias Urbanas{% endblock %}
+{% block estilos %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/autenticacion.css') }}">
+{% endblock %}
+
+{% block contenido %}
+<section class="auth-page">
+    <div class="auth-layout container">
+        <aside class="auth-aside">
+            <p class="eyebrow eyebrow-light">Qué bueno verte</p>
+            <h1>Tu comunidad está a un paso.</h1>
+            <p>Ingresa para volver a tu espacio de participación ciudadana.</p>
+            <div class="auth-aside-detail">
+                <span aria-hidden="true">◎</span>
+                <span>Información organizada, acceso protegido.</span>
+            </div>
+        </aside>
+        <div class="auth-card">
+            <div class="auth-card-heading">
+                <p class="eyebrow">Acceso ciudadano</p>
+                <h2>Iniciar sesión</h2>
+                <p>Ingresa tus datos para continuar.</p>
+            </div>
+            <form class="form-stack" method="post" action="{{ url_for('autenticacion.iniciar_sesion') }}">
+                {{ formulario.hidden_tag() }}
+                <div class="field">
+                    {{ formulario.correo.label }}
+                    {{ formulario.correo(class="form-control", type="email", autocomplete="email", required=true, placeholder="tu@correo.com") }}
+                    {% for error in formulario.correo.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+                </div>
+                <div class="field">
+                    {{ formulario.contrasena.label }}
+                    {{ formulario.contrasena(class="form-control", autocomplete="current-password", required=true, placeholder="Tu contraseña") }}
+                    {% for error in formulario.contrasena.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+                </div>
+                <button class="button button-primary auth-submit" type="submit">{{ formulario.enviar.label.text }} <span aria-hidden="true">→</span></button>
+            </form>
+            <p class="auth-switch">¿Aún no tienes cuenta? <a href="{{ url_for('autenticacion.registro') }}">Regístrate gratis</a></p>
+            <p class="auth-security"><span aria-hidden="true">▣</span> Tus credenciales se protegen de forma segura.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}
